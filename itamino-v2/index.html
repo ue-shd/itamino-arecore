@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>itamino v2 — 痛みのカタチ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="dot"></span>itamino <small>v2</small></div>
+    <div class="top-actions">
+      <span id="conn-badge" class="conn-badge" hidden>デバイス接続中</span>
+      <button id="btn-front" class="ghost">正面に戻す</button>
+      <button id="btn-reset" class="ghost">初期値に戻す</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage" id="stage">
+      <canvas id="ball"></canvas>
+      <div id="stage-error" class="stage-error" hidden></div>
+      <div class="pulse">
+        <span>時間の波</span>
+        <div class="pulse-track"><div id="pulse-bar" class="pulse-bar"></div></div>
+      </div>
+      <p class="hint">玉をドラッグすると回せます</p>
+    </section>
+
+    <aside class="panel">
+      <nav class="tabs">
+        <button class="tab active" data-tab="params">パラメータ</button>
+        <button class="tab" data-tab="device">デバイス</button>
+      </nav>
+
+      <!-- パラメータ -->
+      <div class="tab-body" id="tab-params">
+        <div id="param-list"></div>
+        <section class="box">
+          <h3>プリセット</h3>
+          <p class="small">今の値に名前をつけて保存できます。タグ（NFC）と結びつけるときにも使います。</p>
+          <div class="row">
+            <input id="preset-name" type="text" placeholder="例：鋭いカバー">
+            <button id="preset-save">保存</button>
+          </div>
+          <div id="preset-list" class="chips"></div>
+        </section>
+      </div>
+
+      <!-- デバイス -->
+      <div class="tab-body" id="tab-device" hidden>
+        <section class="box">
+          <h3>1. つなぐ</h3>
+          <div class="row">
+            <button id="btn-serial">USBシリアル</button>
+            <select id="baud">
+              <option>9600</option><option>57600</option><option selected>115200</option>
+            </select>
+            <span class="small">bps</span>
+          </div>
+          <div class="row">
+            <input id="ws-url" type="text" placeholder="ws://192.168.x.x:81">
+            <button id="btn-ws">WebSocket</button>
+          </div>
+          <div class="row">
+            <button id="btn-disconnect" class="ghost">切断</button>
+            <span id="dev-status" class="small status">未接続</span>
+          </div>
+        </section>
+
+        <section class="box">
+          <h3>2. 届いている値（チャンネル）</h3>
+          <p class="small">デバイスから届いた名前と値が自動で並びます。</p>
+          <table class="tbl" id="channel-table">
+            <thead><tr><th>名前</th><th>今の値</th><th>範囲</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+
+        <section class="box">
+          <h3>3. 数値 → パラメータ</h3>
+          <p class="small">「入力の範囲」を、パラメータの最小〜最大に引き伸ばします。なめらかさ＝追いかける時間（秒）。</p>
+          <div id="map-list"></div>
+          <div class="row">
+            <input id="map-channel" type="text" placeholder="チャンネル名 例：distance">
+            <button id="map-add">追加</button>
+          </div>
+        </section>
+
+        <section class="box">
+          <h3>4. タグ → プリセット</h3>
+          <p class="small">文字の値（NFCタグのIDなど）が届いたら、プリセットを適用します。</p>
+          <div id="tag-list"></div>
+          <div class="row wrap">
+            <input id="tag-channel" type="text" placeholder="チャンネル 例：tag" class="w-s">
+            <input id="tag-value" type="text" placeholder="タグの値" class="w-s">
+            <select id="tag-preset"></select>
+            <button id="tag-add">追加</button>
+          </div>
+        </section>
+
+        <section class="box">
+          <h3>5. テスト入力（デバイスなしで試す）</h3>
+          <div class="row">
+            <input id="test-line" type="text" value='{"distance": 30}'>
+            <button id="test-send">受け取ったことにする</button>
+          </div>
+          <div class="row">
+            <span class="small">test</span>
+            <input id="test-slider" type="range" min="0" max="100" value="50">
+            <span id="test-val" class="small">50</span>
+          </div>
+        </section>
+
+        <section class="box">
+          <h3>6. デバイスへ送る</h3>
+          <label class="check"><input type="checkbox" id="opt-send-params"> パラメータが変わったら送る</label>
+          <label class="check"><input type="checkbox" id="opt-send-beat"> 波の山ごとに {"beat":1} を送る</label>
+        </section>
+
+        <section class="box">
+          <h3>ログ</h3>
+          <pre id="dev-log" class="log"></pre>
+        </section>
+
+        <section class="box">
+          <h3>設定の保存</h3>
+          <p class="small">対応づけ・プリセットはこのブラウザに自動で保存されます。別のパソコンへ移すときはファイルにします。</p>
+          <div class="row">
+            <button id="cfg-export" class="ghost">書き出す</button>
+            <label class="ghost file-btn">読み込む<input id="cfg-import" type="file" accept=".json" hidden></label>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 読み込む順番が大事：three → パラメータ → 描画 → デバイス → 画面 -->
+  <script src="lib/three.min.js"></script>
+  <script src="js/params.js"></script>
+  <script src="js/shape.js"></script>
+  <script src="js/device.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
