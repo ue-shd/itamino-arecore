@@ -16,7 +16,7 @@ const Shape = (() => {
   const smooth = u => u * u * (3 - 2 * u);
   const P = id => { const v = Params.get(id); return v === undefined ? FALLBACK[id] : v; };
   // params.js から項目を消したときに使う値
-  const FALLBACK = { speed: 0, size: 1, focus: 0, saturation: 0.5, strength: 0.5,
+  const FALLBACK = { speed: 0, size: 1, focus: 1, saturation: 0.5, strength: 0.5,
                      spread: 1, sharpness: 0.5, interval: 1.2, detail: 14, gap: 0.7 };
 
   let T = null;            // three.js 関連をまとめたもの
@@ -163,7 +163,9 @@ const Shape = (() => {
     T.geo.computeVertexNormals();
 
     T.meshes.forEach(m => { m.material.uniforms.uSat.value = P('saturation'); });
-    canvas.style.filter = P('focus') > 0.001 ? `blur(${(P('focus') * CONFIG.maxBlurPx).toFixed(1)}px)` : 'none';
+    // ピント：1 でくっきり、下げるほどぼやける（Rao 2015：強い痛み＝ピントが合う）
+    const blur = (1 - P('focus')) * CONFIG.maxBlurPx;
+    canvas.style.filter = blur > 0.05 ? `blur(${blur.toFixed(1)}px)` : 'none';
   }
 
   function render() {

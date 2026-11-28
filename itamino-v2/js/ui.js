@@ -25,6 +25,14 @@
 
   // ---------- パラメータのスライダー ----------
   const rows = {};
+  // 見出しごとに並べる（見出しの無いパラメータは最後に）
+  const groupBoxes = {};
+  Params.groups.forEach(g => {
+    const box = el('section', { class: 'grp' },
+      el('h3', { class: 'grp-title' }, g.label), el('p', { class: 'grp-sub' }, g.sub));
+    $('param-list').append(box);
+    groupBoxes[g.id] = box;
+  });
   Params.defs.forEach(d => {
     const slider = el('input', { type: 'range', min: 0, max: SLIDER_STEPS, step: 1, title: d.note,
       oninput: e => Params.set(d.id, Params.fromRatio(d.id, e.target.value / SLIDER_STEPS), 'ui') });
@@ -37,8 +45,11 @@
         el('span', { class: 'prm-q' }, d.quality)),
       el('div', { class: 'prm-line' },
         el('span', { class: 'prm-end' }, d.low), slider, el('span', { class: 'prm-end r' }, d.high),
-        el('span', { style: 'display:grid;gap:2px' }, val, src)));
-    $('param-list').append(row);
+        el('span', { style: 'display:grid;gap:2px' }, val, src)),
+      // 説明は「？」を押さなくても見えるようにする（Rao 2015 の評価テストでの指摘）
+      el('p', { class: 'prm-note' }, d.note),
+      d.ref ? el('p', { class: 'prm-ref' }, '参考：' + d.ref) : '');
+    (groupBoxes[d.group] || $('param-list')).append(row);
     rows[d.id] = { row, slider, val, src };
   });
 
